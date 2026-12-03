@@ -94,7 +94,7 @@ public static class Ostukorv
 
         if (kokku > toode.Kogus)
         {
-            throw new ArgumentException("Soovitud kogust ei ole laos. Vali v√§iksem kogus.");
+            throw new ArgumentException("Soovitud kogust ei ole laos. Vali v‰iksem kogus.");
         }
 
         if (olemas != null)

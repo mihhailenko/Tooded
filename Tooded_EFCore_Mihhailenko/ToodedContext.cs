@@ -83,6 +83,10 @@ public class ToodedContext : DbContext
         modelBuilder.Entity<Tellimus>().HasOne(t => t.Kasutaja).WithMany(k => k.Tellimused).HasForeignKey(t => t.KasutajaId).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<TellimuseRida>().HasOne(r => r.Tellimus).WithMany(t => t.Read).HasForeignKey(r => r.TellimusId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<TellimuseRida>().HasOne(r => r.Toode).WithMany().HasForeignKey(r => r.ToodeId).OnDelete(DeleteBehavior.Restrict);
+        // SQLite ei loo rea versiooni automaatselt nagu SQL Server.
+        if (Database.ProviderName == "Microsoft.EntityFrameworkCore.Sqlite")
+            modelBuilder.Entity<Toode>().Property(t => t.ReaVersioon).ValueGeneratedNever();
+
         // Algandmed: ilma kategooriateta ei saa toodet lisada
         modelBuilder.Entity<Kategooria>().HasData(new Kategooria { Id = 1, Kategooria_nimetus = "Joogid" }, new Kategooria { Id = 2, Kategooria_nimetus = "Puu- ja köögiviljad" }, new Kategooria { Id = 3, Kategooria_nimetus = "Maiustused" });
     }

@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Net;
 using System.Net.Mail;
 using Microsoft.EntityFrameworkCore;
 
@@ -415,16 +414,26 @@ public partial class ArveForm : Form
             }
 
             var rekvisiidid = DokumendiSeaded.Loe();
-            string? attachment = liik == TellimuseKirjaLiik.Saateleht ? ArvePdf.LooSaateleht(tellimus, rekvisiidid)
-                : liik == TellimuseKirjaLiik.Arve ? viimanePdf : null;
-            using MailMessage kiri = TellimuseKiri.Loo(tellimus, seaded.Saatja, saaja.Address, attachment, rekvisiidid, liik);
-            using SmtpClient smtp = new SmtpClient(seaded.Server, seaded.Port)
+            var saatja = new GmailSaatja(tellimus, seaded, saladus, rekvisiidid, liik);
+            if (liik == TellimuseKirjaLiik.Arve)
             {
-                EnableSsl = true,
-                Credentials = new NetworkCredential(seaded.Kasutajanimi, saladus)
-            };
-            using CancellationTokenSource ajalopp = new CancellationTokenSource(TimeSpan.FromSeconds(45));
-            await smtp.SendMailAsync(kiri, ajalopp.Token);
+                // Tellimus on juba kinnitatud ja korvis võivad olla uued tooted.
+                var teenus = new ArveTeenus(saatja);
+                string? viga = await teenus.SaadaArve(saaja.Address, viimanePdf, tyhjendaKorv: false);
+                if (viga != null)
+                {
+                    Vaade.Teade(viga);
+                    return;
+                }
+            }
+            else
+            {
+                string? manus = null;
+                if (liik == TellimuseKirjaLiik.Saateleht)
+                    manus = ArvePdf.LooSaateleht(tellimus, rekvisiidid);
+
+                await saatja.Saada(saaja.Address, manus);
+            }
             lblOlek.Text = "Kiri saadetud.";
         }
         catch (Exception ex)

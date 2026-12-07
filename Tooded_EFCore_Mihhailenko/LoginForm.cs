@@ -33,11 +33,9 @@ public partial class LoginForm : Form
         lblVeateade.Text = "";
         try
         {
-            string email = txtEmail.Text.Trim().ToLowerInvariant();
-            using ToodedContext db = new ToodedContext();
-            Kasutaja? kasutaja = db.Kasutajad.FirstOrDefault(k => k.Email == email);
-            // Sama teade mõlemal juhul: võõras ei saa teada, kas selline e-post on olemas
-            if (kasutaja == null || !PasswordHelper.Verify(txtParool.Text, kasutaja.ParoolHash))
+            using var db = new ToodedContext();
+            var kasutaja = new KasutajaTeenus(db).LogiSisse(txtEmail.Text, txtParool.Text);
+            if (kasutaja == null)
             {
                 lblVeateade.Text = "Vale e-post või parool.";
                 txtParool.Clear();

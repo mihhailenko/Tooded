@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 
 namespace Tooded_EFCore;
@@ -335,25 +334,19 @@ public partial class Form2 : Form
     {
         kogus = 0;
         hind = 0;
-        if (string.IsNullOrWhiteSpace(txtNimetus.Text))
+        if (!ToodeValidaator.OnKorrektneNimi(txtNimetus.Text))
         {
             Vaade.Teade("Sisesta toote nimetus.");
             return false;
         }
-        if (!int.TryParse(txtKogus.Text, out kogus) || kogus < 0)
+        if (!ToodeValidaator.LoeKogus(txtKogus.Text, out kogus))
         {
             Vaade.Teade("Laokogus peab olema täisarv ja vähemalt 0.");
             return false;
         }
-        string hindTekst = txtHind.Text.Trim().Replace(',', '.');
-        if (!decimal.TryParse(hindTekst, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out hind))
+        if (!ToodeValidaator.LoeHind(txtHind.Text, out hind))
         {
             Vaade.Teade("Sisesta hind arvuna, näiteks 2,50.");
-            return false;
-        }
-        if (hind < 0)
-        {
-            Vaade.Teade("Hind ei saa olla negatiivne.");
             return false;
         }
         if (hind > 99999999.99m)

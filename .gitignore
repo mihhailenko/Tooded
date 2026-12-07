@@ -49,6 +49,7 @@ tools/__pycache__/
 !/Tooded_EFCore_Mihhailenko.slnx
 !/Tooded_EFCore_Mihhailenko/
 !/ToodedInstaller/
+!/Tooded_EFCoreMihhailenko.Tests/
 
 # Development notes and helper scripts are local even inside the application tree.
 *.md

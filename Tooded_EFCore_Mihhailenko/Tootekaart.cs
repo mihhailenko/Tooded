@@ -1,7 +1,6 @@
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Globalization;
-using System.Text.RegularExpressions;
 
 namespace Tooded_EFCore;
 
@@ -237,7 +236,7 @@ internal sealed class Tootekaart : Control
         using var titleFormat = new StringFormat { Trimming = StringTrimming.EllipsisWord, FormatFlags = StringFormatFlags.LineLimit };
         g.DrawString(toode.Toodenimetus, nameFont, nameBrush, nimeAla, titleFormat);
         JoonistaHind(g, new PointF(12, h - 118), soodus);
-        string uhikuHind = ArvutaUhikuHind(toode) ?? toode.Uhik;
+        string uhikuHind = HinnaKalkulaator.ArvutaUhikuHind(toode) ?? toode.Uhik;
         using var unitFont = BarboraTheme.LogicalFont(8.3f);
         using var muted = new SolidBrush(BarboraTheme.Muted);
         g.DrawString(uhikuHind, unitFont, muted, new RectangleF(13, h - 80, w - 26, 20));
@@ -285,31 +284,6 @@ internal sealed class Tootekaart : Control
             float oldX = x + smallWidth + g.MeasureString("€", currencyFont, PointF.Empty, format).Width + 9;
             g.DrawString($"{toode.Tavahind:N2} €", oldFont, oldBrush, new PointF(oldX, punkt.Y + 7), format);
         }
-    }
-
-    private static string? ArvutaUhikuHind(Toode t)
-    {
-        var matches = Regex.Matches(t.Toodenimetus, @"(?<![\d.,])(?<n>\d+(?:[.,]\d+)?)\s*(?<u>kg|ml|g|l|tk)(?![\p{L}])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-        if (matches.Count == 0)
-            return t.Uhik.ToLowerInvariant() is "kg" or "l" or "tk" ? $"{t.Hind:N2} €/{t.Uhik}" : null;
-        var m = matches[^1];
-        // A package with gross/drained weights needs an explicit model field; do not guess.
-        if (matches.Count > 1 && t.Toodenimetus.Contains('/')) return null;
-        if (!decimal.TryParse(m.Groups["n"].Value.Replace(',', '.'), NumberStyles.AllowDecimalPoint,
-                CultureInfo.InvariantCulture, out decimal kogus) || kogus <= 0) return null;
-        var multiplier = Regex.Match(t.Toodenimetus[..m.Index], @"(?<n>\d+)\s*[x×]\s*$", RegexOptions.IgnoreCase);
-        if (multiplier.Success)
-        {
-            if (!decimal.TryParse(multiplier.Groups["n"].Value, out decimal count) || count <= 0) return null;
-            kogus *= count;
-        }
-        string uhik = m.Groups["u"].Value.ToLowerInvariant();
-        if (uhik == "g") { kogus /= 1000; uhik = "kg"; }
-        else if (uhik == "ml") { kogus /= 1000; uhik = "l"; }
-        decimal hind;
-        try { hind = t.Hind / kogus; }
-        catch (OverflowException) { return null; }
-        return $"{hind:N2} €/{uhik}";
     }
 
     private static void JoonistaFoto(Graphics g, Image pilt, RectangleF ala)
